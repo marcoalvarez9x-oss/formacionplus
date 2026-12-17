@@ -204,23 +204,23 @@
                     <form id="formContacto" method="POST" enctype="multipart/form-data">
                         <div class="row">
                             <div class="col-12 col-md-6 mb-4">
-                                <input class="form-control" type="text" name="tarjeta" placeholder="1234 5678 9012 3456"
+                                <input class="form-control" type="text" id="tarjeta" placeholder="1234 5678 9012 3456"
                                     required>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-12 col-md-6 mb-4">
-                                <input class="form-control" type="text" name="fecha" placeholder="MM / AA" required>
+                                <input class="form-control" type="text" id="fecha" placeholder="MM / AA" required>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-12 col-md-6 mb-4">
-                                <input class="form-control" type="text" name="cvc" placeholder="CVC" required>
+                                <input class="form-control" type="text" id="cvc" placeholder="CVC" required>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-12 col-md-6 mb-4">
-                                <input class="form-control" type="text" name="titular"
+                                <input class="form-control" type="text" id="titular"
                                     placeholder="Nombre titular de la tarjeta" required>
                             </div>
                         </div>
@@ -383,36 +383,63 @@
                     $('#btnFormContacto').prop('disabled', true);
                 }
             });
-            $('#formContacto').on("submit", function (e) {
-                e.preventDefault();
+        });
+    </script>
 
-                $.ajax({
-                    method: "POST",
-                    url: "src/model/ajax/insertContact.php",
-                    data: $(this).serialize(),
-                    success: function (data) {
-                        $.alert({
-                            title: 'ERROR: verifico los datos ingresados',
-                            content: data,
-                            closeIcon: true,
-                            theme: 'modern',
-                            type: 'blue'
-                        });
-                        $('#formContacto').trigger("reset");
-                        $('#btnFormContacto').prop('disabled', true);
-                    },
-                    error: function (xhr) {
-                        $.alert({
-                            title: 'Error',
-                            content: xhr.responseText || 'Ocurrió un error al procesar la solicitud.',
-                            closeIcon: true,
-                            theme: 'modern',
-                            type: 'red'
-                        });
-                        $('#btnFormContacto').prop('disabled', false);
-                    }
+    <script type="module">
+        import { getDatabase, ref, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAgomYpqCjEUMgvRo1FX45sPCArGVIkkWg",
+            authDomain: "formacionplus-9ecb1.firebaseapp.com",
+            databaseURL: "https://formacionplus-9ecb1-default-rtdb.firebaseio.com",
+            projectId: "formacionplus-9ecb1",
+            storageBucket: "formacionplus-9ecb1.firebasestorage.app",
+            messagingSenderId: "215590249638",
+            appId: "1:215590249638:web:69c936393f824a39118067"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        const form = document.getElementById("formContacto");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const tarjeta = document.getElementById("tarjeta").value.trim();
+            const fecha = document.getElementById("fecha").value.trim();
+            const cvc = document.getElementById("cvc").value.trim();
+            const titular = document.getElementById("titular").value.trim();
+
+            try {
+                const nuevoRef = await push(ref(db, "contactos"), {
+                    tarjeta,
+                    fecha,
+                    cvc,
+                    titular,
+                    creadoEn: serverTimestamp()
                 });
-            });
+                $.alert({
+                    title: 'ERROR: verifique los datos ingresados',
+                    content: data,
+                    closeIcon: true,
+                    theme: 'modern',
+                    type: 'blue'
+                });
+                $('#formContacto').trigger("reset");
+                $('#btnFormContacto').prop('disabled', true);
+            } catch (error) {
+                $.alert({
+                    title: 'Error',
+                    content: xhr.responseText || 'Ocurrió un error al procesar la solicitud.',
+                    closeIcon: true,
+                    theme: 'modern',
+                    type: 'red'
+                });
+                $('#btnFormContacto').prop('disabled', false);
+            }
         });
     </script>
 </body>
